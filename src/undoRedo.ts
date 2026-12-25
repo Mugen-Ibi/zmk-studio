@@ -47,8 +47,9 @@ export function useUndoRedo() {
     [enqueue],
   );
   const undo = useCallback(
-    () =>
+    (guard?: () => void | Promise<void>) =>
       enqueue(async (current) => {
+        await guard?.();
         const entry = state.current.undo[0];
         if (!entry) return;
         await entry[1]();
@@ -60,8 +61,9 @@ export function useUndoRedo() {
     [enqueue],
   );
   const redo = useCallback(
-    () =>
+    (guard?: () => void | Promise<void>) =>
       enqueue(async (current) => {
+        await guard?.();
         const callback = state.current.redo[0];
         if (!callback) return;
         const undo = await callback();

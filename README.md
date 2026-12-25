@@ -10,6 +10,8 @@ This is Mugen-Ibi's public fork of [zmkfirmware/zmk-studio](https://github.com/z
 - Share native transport handling, acknowledge actual writes, wait for BLE notification readiness, and report recoverable connection errors.
 - Validate behavior parameters against firmware metadata, show complete binding summaries, and commit layout changes only after firmware success.
 - Test the rendered application with framed Protobuf fake devices, plus browser/native transport contracts and Rust I/O failures.
+- Import/export versioned JSON keymap templates with compatibility checks, a change preview and shared Undo/Redo.
+- Let the local Codex app inspect, edit and save keymaps through an opt-in authenticated MCP bridge. See [template and MCP setup](docs/templates-and-mcp.md) (Japanese).
 - Package a separately identified Windows x64 app, **ZMK Studio Mugen-Ibi**, so it can coexist with the official app.
 
 Mouse buttons still require firmware-provided behavior metadata (ZMK PR #2950). This fork does not fabricate metadata or bypass firmware validation. Firmware updates, resets, and device-specific backups are not included in this repository.

@@ -18,7 +18,7 @@ export default [
   },
   js.configs.recommended,
   {
-    files: ["**/*.js", "**/*.cjs"],
+    files: ["**/*.js", "**/*.cjs", "**/*.mjs"],
     languageOptions: { globals: globals.node },
   },
   {

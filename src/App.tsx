@@ -1,4 +1,6 @@
 import { AppHeader } from "./AppHeader";
+import { ActionsContext, type AutomationApi } from "./automation/context";
+import { McpControls } from "./automation/McpControls";
 
 import { createConnection } from "./rpc/connection";
 import { call_rpc } from "./rpc/logging";
@@ -11,6 +13,7 @@ import {
   useCallback,
   useEffect,
   useRef,
+  useMemo,
   useState,
 } from "react";
 import { ConnectModal, TransportFactory } from "./ConnectModal";
@@ -119,6 +122,14 @@ function App({
   const [conn, setConn] = useState<ConnectionState>({ conn: null });
   const [connectedDeviceName, setConnectedDeviceName] = useState<string>();
   const [doIt, undo, redo, canUndo, canRedo, reset, busy, run] = useUndoRedo();
+  const automation = useRef<AutomationApi>();
+  const onAutomation = useCallback((api?: AutomationApi) => {
+    automation.current = api;
+  }, []);
+  const actions = useMemo(
+    () => ({ run, edit: doIt, undo, redo, reset }),
+    [run, doIt, undo, redo, reset],
+  );
   const [showAbout, setShowAbout] = useState(false);
   const [showLicenseNotice, setShowLicenseNotice] = useState(false);
   const [error, setError] = useState<string>();
@@ -320,8 +331,11 @@ function App({
               className="flex-1 min-h-0 min-w-0 grid border-0 m-0 p-0"
               style={{ pointerEvents: busy ? "none" : undefined }}
             >
-              <Keyboard key={generation} />
+              <ActionsContext.Provider value={actions}>
+                <Keyboard key={generation} onAutomation={onAutomation} />
+              </ActionsContext.Provider>
             </fieldset>
+            <McpControls api={automation} />
             <AppFooter
               onShowAbout={() => setShowAbout(true)}
               onShowLicenseNotice={() => setShowLicenseNotice(true)}

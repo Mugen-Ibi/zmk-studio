@@ -9,6 +9,9 @@ import {
 } from "react";
 
 import { call_rpc } from "../rpc/logging";
+import { ActionsContext, type AutomationApi } from "../automation/context";
+import { createEditor } from "../automation/editor";
+import { TemplateControls } from "../templates/TemplateControls";
 import {
   Keymap,
   SetLayerBindingResponse,
@@ -29,7 +32,9 @@ import { useLocalStorageState } from "../misc/useLocalStorageState";
 
 import { useBehaviors, useLayouts } from "../rpc/useKeyboardData";
 
-export default function Keyboard() {
+export default function Keyboard({
+  onAutomation,
+}: { onAutomation?: (api?: AutomationApi) => void } = {}) {
   const [
     layouts,
     ,
@@ -73,6 +78,18 @@ export default function Keyboard() {
 
   const conn = useContext(ConnectionContext);
   const undoRedo = useContext(UndoRedoContext);
+  const actions = useContext(ActionsContext);
+  const editor = useMemo(
+    () =>
+      conn.conn && actions
+        ? createEditor(conn.conn, actions, setKeymap)
+        : undefined,
+    [conn.conn, actions, setKeymap],
+  );
+  useEffect(() => {
+    onAutomation?.(editor);
+    return () => onAutomation?.(undefined);
+  }, [editor, onAutomation]);
 
   useEffect(() => {
     setSelectedLayerIndex(0);
@@ -425,6 +442,7 @@ export default function Keyboard() {
             />
           </div>
         )}
+        {editor && <TemplateControls api={editor} />}
       </div>
       {layouts && keymap && behaviors && (
         <div className="p-2 col-start-2 row-start-1 grid items-center justify-center relative min-w-0">

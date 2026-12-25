@@ -1,3 +1,4 @@
+mod mcp;
 mod transport;
 use transport::commands::{transport_close, transport_send_data, ActiveConnection};
 
@@ -9,7 +10,11 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_cli::init())
         .manage(ActiveConnection::default())
+        .manage(mcp::Bridge::default())
         .invoke_handler(tauri::generate_handler![
+            mcp::mcp_start,
+            mcp::mcp_stop,
+            mcp::mcp_reply,
             transport_send_data,
             transport_close,
             gatt_list_devices,

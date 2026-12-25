@@ -47,7 +47,10 @@ export function fakeDevice(name = "Test keyboard") {
     layout: false,
     binding: false,
     silent: false,
+    bindingAt: -1,
+    locked: false,
   };
+  let bindingWrites = 0;
   let output: ReadableStreamDefaultController<Uint8Array>;
   let ended = false;
   const abortController = new AbortController();
@@ -73,7 +76,9 @@ export function fakeDevice(name = "Test keyboard") {
       resp.core = { getDeviceInfo: { name, serialNumber: new Uint8Array() } };
     else if (req.core?.getLockState)
       resp.core = {
-        getLockState: LockState.ZMK_STUDIO_CORE_LOCK_STATE_UNLOCKED,
+        getLockState: fail.locked
+          ? LockState.ZMK_STUDIO_CORE_LOCK_STATE_LOCKED
+          : LockState.ZMK_STUDIO_CORE_LOCK_STATE_UNLOCKED,
       };
     else if (req.core?.resetSettings)
       resp.core = { resetSettings: !fail.reset };
@@ -99,13 +104,14 @@ export function fakeDevice(name = "Test keyboard") {
       };
     } else if (req.keymap?.setLayerBinding) {
       const { layerId, keyPosition, binding } = req.keymap.setLayerBinding;
-      if (!fail.binding) {
+      const rejected = fail.binding || ++bindingWrites === fail.bindingAt;
+      if (!rejected) {
         working.layers.find((l) => l.id === layerId)!.bindings[keyPosition] =
           binding!;
         unsaved = true;
       }
       resp.keymap = {
-        setLayerBinding: fail.binding
+        setLayerBinding: rejected
           ? SetLayerBindingResponse.SET_LAYER_BINDING_RESP_INVALID_PARAMETERS
           : SetLayerBindingResponse.SET_LAYER_BINDING_RESP_OK,
       };

@@ -19,11 +19,11 @@ serde_json = "1.0"
 serde = { version = "1.0", features = ["derive"] }
 tauri = { version = "2.0.0", features = [] }
 bluest = { version = "0.6.6", features = ["serde"] }
-uuid = "1.6.1"
+uuid = { version = "1.6.1", features = ["v4"] }
 futures = "0.3.30"
 tokio-serial = { version ="5.4.1", features = ["libudev"] }
 serialport = "4.5.0"
-tokio = { version = "1.37.0", features = ["io-util", "sync", "time", "macros", "rt"] }
+tokio = { version = "1.37.0", features = ["io-util", "sync", "time", "macros", "rt", "net"] }
 
 [features]
 # this feature is used for production builds or when `devPath` points to the filesystem and the built-in dev server is disabled.
